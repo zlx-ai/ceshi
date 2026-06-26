@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #00b4d8 0%, #0077b6 50%, #023e8a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: #03045e;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .display {
+            background: #023e8a;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .display input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 36px;
+            text-align: right;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            padding: 20px;
+            font-size: 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .num-btn {
+            background: #48cae4;
+            color: #023e8a;
+        }
+
+        .num-btn:hover {
+            background: #90e0ef;
+        }
+
+        .op-btn {
+            background: #0077b6;
+            color: #fff;
+        }
+
+        .op-btn:hover {
+            background: #0096c7;
+        }
+
+        .eq-btn {
+            background: #90e0ef;
+            color: #023e8a;
+            grid-column: span 2;
+        }
+
+        .eq-btn:hover {
+            background: #caf0f8;
+        }
+
+        .clear-btn {
+            background: #ef233c;
+            color: #fff;
+        }
+
+        .clear-btn:hover {
+            background: #ff6b6b;
+        }
+
+        .del-btn {
+            background: #f77f00;
+            color: #fff;
+        }
+
+        .del-btn:hover {
+            background: #fcbf49;
+        }
+
+        .history-container {
+            background: #023e8a;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            color: #90e0ef;
+            font-size: 14px;
+        }
+
+        .history-header button {
+            padding: 5px 10px;
+            font-size: 12px;
+            background: #ef233c;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .history-header button:hover {
+            background: #ff6b6b;
+        }
+
+        .history-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .history-item {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-item .expression {
+            color: #caf0f8;
+        }
+
+        .history-item .result {
+            color: #48cae4;
+            font-weight: 600;
+        }
+
+        .history-empty {
+            color: #90e0ef;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .toggle-history {
+            background: #0077b6;
+            color: #fff;
+            grid-column: span 2;
+        }
+
+        .toggle-history:hover {
+            background: #2563eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div id="historyContainer" class="history-container" style="display: none;">
+            <div class="history-header">
+                <span>计算历史</span>
+                <button onclick="clearHistory()">清空</button>
+            </div>
+            <ul id="historyList" class="history-list">
+                <li class="history-empty">暂无历史记录</li>
+            </ul>
+        </div>
+        <div class="display">
+            <input type="text" id="result" readonly>
+        </div>
+        <div class="buttons">
+            <button class="clear-btn" onclick="clearDisplay()">C</button>
+            <button class="del-btn" onclick="deleteChar()">DEL</button>
+            <button class="op-btn" onclick="appendToDisplay('%')">%</button>
+            <button class="op-btn" onclick="appendToDisplay('/')">÷</button>
+            
+            <button class="num-btn" onclick="appendToDisplay('7')">7</button>
+            <button class="num-btn" onclick="appendToDisplay('8')">8</button>
+            <button class="num-btn" onclick="appendToDisplay('9')">9</button>
+            <button class="op-btn" onclick="appendToDisplay('*')">×</button>
+            
+            <button class="num-btn" onclick="appendToDisplay('4')">4</button>
+            <button class="num-btn" onclick="appendToDisplay('5')">5</button>
+            <button class="num-btn" onclick="appendToDisplay('6')">6</button>
+            <button class="op-btn" onclick="appendToDisplay('-')">−</button>
+            
+            <button class="num-btn" onclick="appendToDisplay('1')">1</button>
+            <button class="num-btn" onclick="appendToDisplay('2')">2</button>
+            <button class="num-btn" onclick="appendToDisplay('3')">3</button>
+            <button class="op-btn" onclick="appendToDisplay('+')">+</button>
+            
+            <button class="toggle-history" onclick="toggleHistory()">历史记录</button>
+            <button class="num-btn" onclick="appendToDisplay('0')">0</button>
+            <button class="num-btn" onclick="appendToDisplay('.')">.</button>
+            <button class="eq-btn" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        let history = [];
+
+        function loadHistory() {
+            const saved = localStorage.getItem('calculatorHistory');
+            if (saved) {
+                history = JSON.parse(saved);
+            }
+            renderHistory();
+        }
+
+        function saveHistory() {
+            localStorage.setItem('calculatorHistory', JSON.stringify(history));
+        }
+
+        function appendToDisplay(value) {
+            const result = document.getElementById('result');
+            if (value === '×') {
+                result.value += '*';
+            } else if (value === '÷') {
+                result.value += '/';
+            } else {
+                result.value += value;
+            }
+        }
+
+        function clearDisplay() {
+            document.getElementById('result').value = '';
+        }
+
+        function deleteChar() {
+            const result = document.getElementById('result');
+            result.value = result.value.slice(0, -1);
+        }
+
+        function calculate() {
+            const result = document.getElementById('result');
+            try {
+                let expression = result.value;
+                const originalExpression = expression;
+                expression = expression.replace(/%/g, '/100');
+                const answer = eval(expression);
+                result.value = answer;
+                
+                addToHistory(originalExpression, answer);
+            } catch (error) {
+                result.value = '错误';
+            }
+        }
+
+        function addToHistory(expression, result) {
+            const item = {
+                expression: expression,
+                result: result,
+                timestamp: Date.now()
+            };
+            history.unshift(item);
+            
+            if (history.length > 20) {
+                history = history.slice(0, 20);
+            }
+            
+            saveHistory();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<li class="history-empty">暂无历史记录</li>';
+                return;
+            }
+            
+            historyList.innerHTML = history.map(item => `
+                <li class="history-item" onclick="appendFromHistory('${item.expression}')">
+                    <span class="expression">${item.expression}</span>
+                    <span class="result">${item.result}</span>
+                </li>
+            `).join('');
+        }
+
+        function appendFromHistory(expression) {
+            document.getElementById('result').value = expression;
+        }
+
+        function toggleHistory() {
+            const container = document.getElementById('historyContainer');
+            if (container.style.display === 'none') {
+                container.style.display = 'block';
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        function clearHistory() {
+            history = [];
+            saveHistory();
+            renderHistory();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadHistory);
+    </script>
+</body>
+</html>
